@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tsekpoint — Municipality of San Fabian Administrative Portal</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <!-- Official Government Masthead -->
+  <header class="gov-masthead" role="banner">
+    <div class="container-fluid px-3 px-lg-4">
+      <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+        <div class="gov-seal">
+          <span class="seal-icon" aria-hidden="true">⚖</span>
+          <span class="seal-text">
+            MUNICIPALITY OF<br>SAN FABIAN<br>PROVINCE OF PANGASINAN
+          </span>
+        </div>
+
+        <div class="gov-brand">
+          <p class="gov-republic">Republic of the Philippines</p>
+          <h1 class="gov-municipality">Municipality of San Fabian</h1>
+          <p class="gov-station">San Fabian Police Station — Traffic Law Enforcement</p>
+          <p class="gov-tagline">Digital Citation Management System</p>
+        </div>
+
+        <div class="gov-seal" style="visibility: hidden;">
+          <span class="seal-icon" aria-hidden="true">⚖</span>
+          <span class="seal-text">
+            MUNICIPALITY OF<br>SAN FABIAN<br>PROVINCE OF PANGASINAN
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar navigation (visible after sign-in) -->
+  <aside class="gov-sidebar" aria-label="Main navigation">
+    <div class="sidebar-brand">
+      <span class="sidebar-seal" aria-hidden="true">⚖</span>
+      <div>
+        <div class="sidebar-brand-title">Tsekpoint</div>
+        <div class="sidebar-brand-sub">San Fabian Traffic Citation</div>
+      </div>
+    </div>
+
+    <ul class="nav flex-column sidebar-nav" id="portalTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-tab="citations" type="button" role="tab" aria-selected="true">Citations &amp; Payments</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-tab="flagged" type="button" role="tab" aria-selected="false">Flagged Review Queue</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-tab="hotspots" type="button" role="tab" aria-selected="false">Hotspot Analysis</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-tab="reports" type="button" role="tab" aria-selected="false">LTO &amp; PDF Reports</button>
+      </li>
+      <li class="nav-item d-none" id="adminTabNav" role="presentation">
+        <button class="nav-link" data-tab="admin" type="button" role="tab" aria-selected="false">User &amp; Fine Admin</button>
+      </li>
+    </ul>
+
+    <div id="navUserBox" class="d-none sidebar-user">
+      <div class="sidebar-user-info">
+        <span id="navUserLabel" class="fw-semibold"></span>
+        <span class="role-tag" id="navRoleBadge"></span>
+      </div>
+      <button id="logoutBtn" type="button" class="btn-logout">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main Layout -->
+  <main class="gov-layout" role="main">
+
+    <!-- Login View -->
+    <section id="loginView" class="container" aria-labelledby="loginTitle">
+      <div class="row justify-content-center">
+        <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+          <div class="gov-card">
+            <div class="card-body p-4">
+              <div class="text-center mb-4">
+                <div class="gov-seal mx-auto mb-3" style="width: 80px; height: 80px; border-width: 2px;">
+                  <span class="seal-icon" style="font-size: 1.5rem;">⚖</span>
+                </div>
+                <h2 id="loginTitle" class="gov-page-title" style="font-size: 1.25rem; margin: 0;">Administrative Portal</h2>
+                <p class="gov-page-subtitle">San Fabian Police Station &amp; Municipal Treasurer's Office</p>
+              </div>
+
+              <div id="loginAlert" class="alert alert-danger d-none py-2 small" role="alert"></div>
+
+              <form id="loginForm" novalidate>
+                <div class="form-group">
+                  <label for="loginUsername" class="form-label">Username</label>
+                  <input id="loginUsername" name="username" type="text" class="form-control" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                  <label for="loginPassword" class="form-label">Password</label>
+                  <input id="loginPassword" name="password" type="password" class="form-control" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 fw-semibold mt-2">Sign In</button>
+              </form>
+
+              <hr class="my-3">
+              <p class="small text-center text-muted mb-0">
+                Dev accounts: <code>admin1</code> (Police Admin) or <code>treasurer1</code> (Treasurer)
+                <br>Password: <code>Tsekpoint@2026</code>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authenticated Portal View -->
+    <div id="portalView" class="d-none">
+
+      <!-- Page Header -->
+      <header class="gov-page-header" role="banner">
+        <div>
+          <h1 class="gov-page-title">Dashboard</h1>
+          <p class="gov-page-subtitle">Traffic Violation Citation Management — Municipality of San Fabian</p>
+        </div>
+        <div class="gov-actions">
+          <button id="refreshAllBtn" type="button" class="btn btn-outline btn-sm" aria-label="Refresh all data">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <!-- KPI Summary Cards -->
+      <section aria-label="Summary metrics" class="kpi-grid">
+        <article class="kpi-card paid" role="region" aria-label="Total citations">
+          <div class="kpi-label">Total Citations</div>
+          <div id="kpiTotal" class="kpi-value">0</div>
+        </article>
+
+        <article class="kpi-card unpaid" role="region" aria-label="Unpaid citations">
+          <div class="kpi-label">Unpaid / Pending</div>
+          <div id="kpiUnpaid" class="kpi-value">0</div>
+        </article>
+
+        <article class="kpi-card overdue" role="region" aria-label="Overdue citations">
+          <div class="kpi-label">Overdue (&gt;3 Days)</div>
+          <div id="kpiOverdue" class="kpi-value">0</div>
+        </article>
+
+        <article class="kpi-card flagged" role="region" aria-label="Flagged integrity review">
+          <div class="kpi-label">Flagged Integrity Review</div>
+          <div id="kpiFlagged" class="kpi-value">0</div>
+        </article>
+      </section>
+
+      <!-- Global Alert -->
+      <div id="globalAlert" class="alert d-none py-2 small" role="alert"></div>
+
+      <!-- Tab 1: Citations & Payments -->
+      <section id="tab-citations" class="tab-panel" role="tabpanel" aria-labelledby="citations-tab">
+        <div class="gov-card">
+          <div class="card-header">
+            <h2 class="card-title">Search &amp; Filter</h2>
+          </div>
+          <div class="card-body">
+            <form id="filterForm" class="row g-3 align-items-end">
+              <div class="col-12 col-md-4">
+                <label for="filterSearch" class="form-label">Search</label>
+                <input id="filterSearch" type="text" class="form-control form-control-sm" placeholder="Name, License, Plate, Ticket #" autocomplete="off">
+              </div>
+              <div class="col-6 col-md-2">
+                <label for="filterPayment" class="form-label">Payment Status</label>
+                <select id="filterPayment" class="form-select form-select-sm">
+                  <option value="">All</option>
+                  <option value="unpaid">Unpaid</option>
+                  <option value="overdue">Overdue (&gt;Deadline)</option>
+                  <option value="paid">Paid</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-2">
+                <label for="filterBarangay" class="form-label">Barangay</label>
+                <input id="filterBarangay" type="text" class="form-control form-control-sm" placeholder="e.g. Poblacion">
+              </div>
+              <div class="col-6 col-md-2">
+                <label for="filterFromDate" class="form-label">From Date</label>
+                <input id="filterFromDate" type="date" class="form-control form-control-sm">
+              </div>
+              <div class="col-6 col-md-2">
+                <label for="filterToDate" class="form-label">To Date</label>
+                <input id="filterToDate" type="date" class="form-control form-control-sm">
+              </div>
+              <div class="col-12 col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="gov-card">
+          <div class="card-header">
+            <h2 class="card-title">Synchronized Citations</h2>
+          </div>
+          <div class="card-body p-0">
+            <div class="gov-table-wrap" role="region" aria-label="Citations table" tabindex="0">
+              <table class="gov-table" aria-describedby="citationsTableCaption">
+                <caption id="citationsTableCaption" class="visually-hidden">Synchronized vehicle violation citations</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Ticket #</th>
+                    <th scope="col">Violator</th>
+                    <th scope="col">License / Plate</th>
+                    <th scope="col">Barangay &amp; Time (PST)</th>
+                    <th scope="col">Violations</th>
+                    <th scope="col">Fine (PHP)</th>
+                    <th scope="col">Payment</th>
+                    <th scope="col">Integrity</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="citationsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Flagged Review Queue -->
+      <section id="tab-flagged" class="tab-panel d-none" role="tabpanel" aria-labelledby="flagged-tab">
+        <div class="gov-card">
+          <div class="card-header">
+            <h2 class="card-title">Flagged Citations (Clock Drift or Signature Mismatch)</h2>
+            <button id="refreshFlaggedBtn" type="button" class="btn btn-outline btn-sm">Refresh</button>
+          </div>
+          <div class="card-body p-0">
+            <div class="gov-table-wrap" role="region" aria-label="Flagged citations table" tabindex="0">
+              <table class="gov-table" aria-describedby="flaggedTableCaption">
+                <caption id="flaggedTableCaption" class="visually-hidden">Citations flagged for integrity review</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Ticket #</th>
+                    <th scope="col">Violator</th>
+                    <th scope="col">Enforcer</th>
+                    <th scope="col">Device Time (PST)</th>
+                    <th scope="col">Clock Drift (s)</th>
+                    <th scope="col">Flag Reason</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="flaggedTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Space-Time Hotspot Analysis -->
+      <section id="tab-hotspots" class="tab-panel d-none" role="tabpanel" aria-labelledby="hotspots-tab">
+        <div class="gov-card">
+          <div class="card-header">
+            <h2 class="card-title">Space-Time Analysis Controls</h2>
+          </div>
+          <div class="card-body">
+            <form id="hotspotFilterForm" class="row g-3 align-items-end">
+              <div class="col-6 col-md-2">
+                <label for="hsFromDate" class="form-label">From Date</label>
+                <input id="hsFromDate" type="date" class="form-control form-control-sm">
+              </div>
+              <div class="col-6 col-md-2">
+                <label for="hsToDate" class="form-label">To Date</label>
+                <input id="hsToDate" type="date" class="form-control form-control-sm">
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="hsViolation" class="form-label">Violation Filter</label>
+                <select id="hsViolation" class="form-select form-select-sm">
+                  <option value="">All Violations</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-2">
+                <label for="hsBarangay" class="form-label">Barangay (optional)</label>
+                <input id="hsBarangay" type="text" class="form-control form-control-sm" placeholder="e.g. Poblacion">
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="hsAnalysisMode" class="form-label">Map View Mode</label>
+                <select id="hsAnalysisMode" class="form-select form-select-sm">
+                  <option value="space-time" selected>Space-Time Bins (Animated)</option>
+                  <option value="emerging">Emerging Trends (Over Time)</option>
+                  <option value="spatial">Spatial Gi* (Overall)</option>
+                  <option value="pins">Individual Record Pins</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-2">
+                <label for="hsTimeStep" class="form-label">Time Step</label>
+                <select id="hsTimeStep" class="form-select form-select-sm">
+                  <option value="1H">Hourly (1H)</option>
+                  <option value="1D" selected>Daily (1D)</option>
+                  <option value="1W">Weekly (1W)</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-2">
+                <label for="hsSpatialBin" class="form-label">Spatial Grid</label>
+                <select id="hsSpatialBin" class="form-select form-select-sm">
+                  <option value="h3" selected>H3 Hexagons</option>
+                  <option value="fishnet">Fishnet Grid</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-2 d-grid">
+                <button type="submit" id="hsAnalyzeBtn" class="btn btn-primary btn-sm">Analyze</button>
+              </div>
+            </form>
+
+            <!-- Time Animation Controls -->
+            <div id="spaceTimeControls" class="mt-3 p-3 bg-light rounded space-time-controls">
+              <div class="row g-2 align-items-center">
+                <div class="col-12 col-md-8">
+                  <label for="timeSlider" class="form-label mb-1 fw-bold">Time Animation (PST)</label>
+                  <div class="d-flex align-items-center gap-2">
+                    <button type="button" id="timePlayPause" class="btn btn-sm btn-outline-primary" aria-label="Play animation">&#9654; Play</button>
+                    <input type="range" id="timeSlider" class="form-range flex-grow-1" min="0" max="0" value="0" step="1" aria-label="Time slider">
+                    <span id="timeLabel" class="fw-monospace small text-muted" style="min-width: 140px;">Run analysis first</span>
+                  </div>
+                </div>
+                <div class="col-12 col-md-4 d-flex align-items-end flex-wrap gap-1">
+                  <button type="button" id="timePrev" class="btn btn-sm btn-outline-secondary" aria-label="Previous time step" disabled>&larr; Prev</button>
+                  <button type="button" id="timeNext" class="btn btn-sm btn-outline-secondary" aria-label="Next time step" disabled>Next &rarr;</button>
+                  <select id="timeSpeed" class="form-select form-select-sm" style="width: auto;">
+                    <option value="500">Fast (0.5s)</option>
+                    <option value="1000" selected>Normal (1s)</option>
+                    <option value="2000">Slow (2s)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 col-lg-7">
+            <div class="gov-card h-100">
+              <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h2 class="card-title mb-0" id="mapTitle">Space-Time Hotspot Map (San Fabian)</h2>
+                <div id="mapLegend" class="d-flex flex-wrap gap-2 small">
+                  <span class="badge bg-danger-subtle text-danger-emphasis">&#9679; Hotspot</span>
+                  <span class="badge bg-primary-subtle text-primary-emphasis">&#9679; Coldspot</span>
+                  <span class="badge bg-warning-subtle text-dark">&#9679; Not Significant</span>
+                </div>
+              </div>
+              <div class="card-body p-2">
+                <div id="hotspotMap" style="height: 440px; border-radius: 6px;"></div>
+                <p class="small text-muted mt-2 mb-0 px-1" id="hotspotMapHint">
+                  Click any hexagon or pin on the map to trace the exact apprehension records (where &amp; when) below.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-5 d-flex flex-column gap-3">
+            <div class="gov-card">
+              <div class="card-header">
+                <h2 class="card-title">Apprehensions Over Time (PST)</h2>
+              </div>
+              <div class="card-body">
+                <canvas id="timelineChart" height="145"></canvas>
+              </div>
+            </div>
+            <div class="gov-card">
+              <div class="card-header">
+                <h2 class="card-title">Time-of-Day Apprehensions (PST)</h2>
+              </div>
+              <div class="card-body">
+                <canvas id="hourChart" height="145"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Click-to-Trace Underlying Records -->
+          <div class="col-12" id="hotspotRecordsCard">
+            <div class="gov-card">
+              <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h2 class="card-title mb-0" id="hotspotRecordsTitle">Traced Apprehension Records</h2>
+                <span id="hotspotRecordsMeta" class="small text-muted">Select a map zone or time bin</span>
+              </div>
+              <div class="card-body p-0">
+                <div class="gov-table-wrap" role="region" aria-label="Traced apprehension records table" tabindex="0">
+                  <table class="gov-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Ticket #</th>
+                        <th scope="col">When (PST)</th>
+                        <th scope="col">Where (Barangay &amp; Place)</th>
+                        <th scope="col">Violator</th>
+                        <th scope="col">Violations</th>
+                        <th scope="col">Location Source</th>
+                        <th scope="col">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="hotspotRecordsTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="gov-card">
+              <div class="card-header">
+                <h2 class="card-title">Barangay Concentration Ranking</h2>
+              </div>
+              <div class="card-body p-0">
+                <div class="gov-table-wrap" role="region" aria-label="Barangay ranking table" tabindex="0">
+                  <table class="gov-table" aria-describedby="hotspotBarangayCaption">
+                    <caption id="hotspotBarangayCaption" class="visually-hidden">Citations grouped by barangay</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Barangay</th>
+                        <th scope="col">Apprehensions</th>
+                        <th scope="col">Total Assessed Fines (PHP)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="hotspotBarangayTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Space-Time Trend Summary -->
+        <div id="spaceTimeTrendCard" class="row g-3 mt-3">
+          <div class="col-12">
+            <div class="gov-card">
+              <div class="card-header">
+                <h2 class="card-title">Space-Time Trend Summary</h2>
+              </div>
+              <div class="card-body">
+                <div class="row g-2" id="trendSummaryCards">
+                  <!-- Trend summary cards will be inserted here -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 4: LTO & PDF Reports -->
+      <section id="tab-reports" class="tab-panel d-none" role="tabpanel" aria-labelledby="reports-tab">
+        <div class="row g-3">
+          <div class="col-12 col-lg-4">
+            <div class="gov-card">
+              <div class="card-header">
+                <h2 class="card-title">Generate PDF Citation Report</h2>
+              </div>
+              <div class="card-body">
+                <form id="pdfReportForm" class="vstack gap-3">
+                  <div class="form-group">
+                    <label for="pdfStatus" class="form-label">Status</label>
+                    <select id="pdfStatus" class="form-select form-select-sm">
+                      <option value="">All Citations</option>
+                      <option value="unpaid">Unpaid</option>
+                      <option value="overdue">Overdue</option>
+                      <option value="paid">Paid</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="pdfBarangay" class="form-label">Barangay (optional)</label>
+                    <input id="pdfBarangay" type="text" class="form-control form-control-sm">
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm mt-2 w-100">Download PDF Report</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-8">
+            <div class="gov-card">
+              <div class="card-header">
+                <h2 class="card-title">Overdue Unpaid Violators for LTO Submission</h2>
+                <button id="refreshLtoBtn" type="button" class="btn btn-outline btn-sm">Refresh List</button>
+              </div>
+              <div class="card-body p-0">
+                <div class="gov-table-wrap" role="region" aria-label="LTO unpaid violators table" tabindex="0">
+                  <table class="gov-table" aria-describedby="ltoTableCaption">
+                    <caption id="ltoTableCaption" class="visually-hidden">Overdue unpaid violators for LTO</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Ticket #</th>
+                        <th scope="col">Violator</th>
+                        <th scope="col">License #</th>
+                        <th scope="col">Plate #</th>
+                        <th scope="col">Due Date (UTC)</th>
+                        <th scope="col">Fine (PHP)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ltoTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 5: Admin (Users & Violations) -->
+      <section id="tab-admin" class="tab-panel d-none" role="tabpanel" aria-labelledby="admin-tab">
+        <div class="row g-3">
+          <div class="col-12 col-lg-6">
+            <div class="gov-card">
+              <div class="card-header">
+                <h2 class="card-title">Create System User</h2>
+              </div>
+              <div class="card-body">
+                <form id="createUserForm" class="row g-3">
+                  <div class="col-6">
+                    <label for="newUsername" class="form-label">Username</label>
+                    <input id="newUsername" type="text" class="form-control form-control-sm" placeholder="Username" required>
+                  </div>
+                  <div class="col-6">
+                    <label for="newUserPassword" class="form-label">Password</label>
+                    <input id="newUserPassword" type="password" class="form-control form-control-sm" placeholder="Password" required>
+                  </div>
+                  <div class="col-6">
+                    <label for="newFullName" class="form-label">Full Name</label>
+                    <input id="newFullName" type="text" class="form-control form-control-sm" placeholder="Full Name" required>
+                  </div>
+                  <div class="col-3">
+                    <label for="newUserRole" class="form-label">Role</label>
+                    <select id="newUserRole" class="form-select form-select-sm">
+                      <option value="enforcer">Enforcer</option>
+                      <option value="police_admin">Police Admin</option>
+                      <option value="treasurer">Treasurer</option>
+                    </select>
+                  </div>
+                  <div class="col-3 d-grid">
+                    <button type="submit" class="btn btn-primary btn-sm">Add User</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="gov-card">
+              <div class="card-header">
+                <h2 class="card-title">System Users</h2>
+              </div>
+              <div class="card-body p-0">
+                <div class="gov-table-wrap" role="region" aria-label="System users table" tabindex="0">
+                  <table class="gov-table" aria-describedby="adminUsersCaption">
+                    <caption id="adminUsersCaption" class="visually-hidden">System users</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Username</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Device Key</th>
+                        <th scope="col">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminUsersTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-6">
+            <div class="gov-card">
+              <div class="card-header">
+                <h2 class="card-title">Appendix C Violation &amp; Fine Reference</h2>
+              </div>
+              <div class="card-body p-0">
+                <div class="gov-table-wrap" role="region" aria-label="Violation fine table" tabindex="0">
+                  <table class="gov-table" aria-describedby="adminViolationsCaption">
+                    <caption id="adminViolationsCaption" class="visually-hidden">Violation fine reference table</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Code</th>
+                        <th scope="col">Violation</th>
+                        <th scope="col">Fine (PHP)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminViolationsTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div> <!-- /portalView -->
+  </main>
+
+  <!-- Modal: Citation Detail & Audit Log -->
+  <dialog id="detailDialog" aria-labelledby="detailDialogTitle" closedby="any" class="gov-dialog">
+    <div class="dialog-header">
+      <h1 id="detailDialogTitle" class="dialog-title">Citation Details</h1>
+      <button type="button" class="dialog-close" data-close-dialog="detailDialog" aria-label="Close dialog">&times;</button>
+    </div>
+    <div id="detailBody" class="vstack gap-3 small"></div>
+    <div class="d-flex justify-content-end mt-3 pt-3 border-top">
+      <button type="button" class="btn btn-ghost" data-close-dialog="detailDialog">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Modal: Treasurer Verify Payment -->
+  <dialog id="paymentDialog" aria-labelledby="paymentDialogTitle" closedby="closerequest" class="gov-dialog">
+    <div class="dialog-header">
+      <h1 id="paymentDialogTitle" class="dialog-title">Verify Fine Payment</h1>
+      <button type="button" class="dialog-close" data-close-dialog="paymentDialog" aria-label="Close dialog">&times;</button>
+    </div>
+    <p id="paymentCitationSummary" class="small text-muted mb-3"></p>
+    <form id="paymentForm" class="vstack gap-3">
+      <input type="hidden" id="payCitationId">
+      <div class="form-group">
+        <label for="payReceiptNo" class="form-label">Official Receipt Number</label>
+        <input id="payReceiptNo" type="text" class="form-control form-control-sm" required autofocus>
+      </div>
+      <div class="form-group">
+        <label for="payAmount" class="form-label">Amount Paid (PHP)</label>
+        <input id="payAmount" type="number" step="0.01" class="form-control form-control-sm" required>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-2">
+        <button type="button" class="btn btn-outline btn-sm" data-close-dialog="paymentDialog">Cancel</button>
+        <button type="submit" class="btn btn-success btn-sm">Confirm Payment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Police Admin Audit-Logged Edit -->
+  <dialog id="editDialog" aria-labelledby="editDialogTitle" closedby="closerequest" class="gov-dialog">
+    <div class="dialog-header">
+      <h1 id="editDialogTitle" class="dialog-title">Edit Citation (Audit Logged)</h1>
+      <button type="button" class="dialog-close" data-close-dialog="editDialog" aria-label="Close dialog">&times;</button>
+    </div>
+    <form id="editForm" class="vstack gap-3">
+      <input type="hidden" id="editCitationId">
+      <div class="form-group">
+        <label for="editViolatorName" class="form-label">Violator Name</label>
+        <input id="editViolatorName" type="text" class="form-control form-control-sm" required autofocus>
+      </div>
+      <div class="row g-3">
+        <div class="col-6">
+          <label for="editLicense" class="form-label">License Number</label>
+          <input id="editLicense" type="text" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-6">
+          <label for="editPlate" class="form-label">Plate Number</label>
+          <input id="editPlate" type="text" class="form-control form-control-sm" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="editBarangay" class="form-label">Barangay</label>
+        <input id="editBarangay" type="text" class="form-control form-control-sm" required>
+      </div>
+      <div class="form-group">
+        <label for="editReason" class="form-label">Reason for Correction (Required for Audit Log)</label>
+        <textarea id="editReason" rows="2" class="form-control form-control-sm" required minlength="3"></textarea>
+        <div class="form-text">This reason will be recorded in the immutable audit log.</div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-2">
+        <button type="button" class="btn btn-outline btn-sm" data-close-dialog="editDialog">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Save &amp; Log Correction</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/vendor/chartjs/chart.umd.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

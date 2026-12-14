@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: tsekpoint-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${DB_NAME:-tsekpoint_db}
+      MYSQL_USER: ${DB_USER:-tsekpoint}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-tsekpoint}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./backend/sql:/docker-entrypoint-initdb.d
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tsekpoint-network
+
+  # Backend API (Node.js/Express)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tsekpoint-backend
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=${DB_USER:-tsekpoint}
+      - DB_PASSWORD=${DB_PASSWORD:-tsekpoint}
+      - DB_NAME=${DB_NAME:-tsekpoint_db}
+      - PYTHON_HOTSPOT_URL=http://python-hotspot:8001
+      - JWT_SECRET=${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+      - CORS_ORIGIN=http://localhost:3000
+    ports:
+      - "3001:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - tsekpoint-network
+    restart: unless-stopped
+
+  # Python Hotspot Analysis Service
+  python-hotspot:
+    build:
+      context: ./python-hotspot
+      dockerfile: Dockerfile
+    container_name: tsekpoint-python-hotspot
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_USER=${DB_USER:-tsekpoint}
+      - DB_PASSWORD=${DB_PASSWORD:-tsekpoint}
+      - DB_NAME=${DB_NAME:-tsekpoint_db}
+      - PYTHON_HOTSPOT_PORT=8001
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:3001,http://localhost:8080
+    ports:
+      - "8001:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - tsekpoint-network
+    restart: unless-stopped
+
+  # Frontend (served by Nginx)
+  frontend:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: tsekpoint-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+      - python-hotspot
+    networks:
+      - tsekpoint-network
+    restart: unless-stopped
+
+volumes:
+  db_data:
+
+networks:
+  tsekpoint-network:
+    driver: bridge

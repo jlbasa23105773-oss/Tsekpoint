@@ -1,0 +1,15 @@
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/CMakeFiles/appmodules.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/CMakeFiles/edit_cache.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/CMakeFiles/rebuild_cache.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/rnasyncstorage_autolinked_build/CMakeFiles/react_codegen_rnasyncstorage.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/rnasyncstorage_autolinked_build/CMakeFiles/edit_cache.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/rnasyncstorage_autolinked_build/CMakeFiles/rebuild_cache.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/RNCGeolocationSpec_autolinked_build/CMakeFiles/react_codegen_RNCGeolocationSpec.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/RNCGeolocationSpec_autolinked_build/CMakeFiles/edit_cache.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/RNCGeolocationSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/RNCNetInfoSpec_autolinked_build/CMakeFiles/react_codegen_RNCNetInfoSpec.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/RNCNetInfoSpec_autolinked_build/CMakeFiles/edit_cache.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/RNCNetInfoSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/RNImagePickerSpec_autolinked_build/CMakeFiles/react_codegen_RNImagePickerSpec.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/RNImagePickerSpec_autolinked_build/CMakeFiles/edit_cache.dir
+D:/Mobile app/tsekpoint/mobile/android/app/.cxx/Debug/6h6p1x71/x86/RNImagePickerSpec_autolinked_build/CMakeFiles/rebuild_cache.dir

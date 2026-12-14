@@ -1,0 +1,33 @@
+# Log files
+*.log
+
+# Runtime artifacts
+node_modules/
+dist/
+build/
+*.swp
+*.swo
+*~
+
+# Environment variables
+.env
+
+# Database
+*.db
+*.sqlite
+
+# OS generated
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.code-workspace
+
+# Backup
+*.bak
+*.backup
+
+# Tmp
+/tmp

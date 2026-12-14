@@ -1,0 +1,134 @@
+TSEKPOINT PROJECT BUILD LOG & INVENTORY
+Project: Tsekpoint - A Multi-Platform Digital Citation System for Vehicle Violation Management in the Municipality of San Fabian
+Source Thesis: D:\Mobile app\Manuscript. (1).docx
+Workspace Directory: D:\Mobile app\tsekpoint\
+
+================================================================================
+1. WHAT WAS BUILT & IMPLEMENTED
+================================================================================
+
+[A] STEP 1: MYSQL DATABASE & NODE.JS/EXPRESS BACKEND (D:\Mobile app\tsekpoint\backend\)
+- package.json & .env.example
+  Configured for Node.js, Express, MySQL (mysql2), JWT auth, bcryptjs, Helmet, CORS, and PDFKit.
+- sql\001_schema.sql
+  Centralized MySQL schema with tables:
+  * users (enforcer, police_admin, treasurer roles + Android device_public_key)
+  * violations_ref (official traffic violations & fines)
+  * citations (UUID unique constraint for idempotent sync, PST + UTC timestamps,
+    clock drift tracking, ECDSA signature verification flag, review status,
+    violator digital signature, payment verification, 3-day/7-day deadlines)
+  * citation_items (violation line items & fine snapshot at issuance)
+  * audit_logs (immutable field-level change log for Police Admin edits)
+- sql\002_seed_violations.sql
+  Seeds all 20 traffic violations and fines from Thesis Appendix C
+  (19 violations at PHP 300.00 each; Muffler at PHP 1,000.00).
+- src\db\initDb.js
+  Idempotent initialization script that applies schema, seeds Appendix C violations,
+  and creates dev accounts (password: Tsekpoint@2026):
+  * enforcer1 (enforcer)
+  * admin1 (police_admin)
+  * treasurer1 (treasurer)
+- src\utils\pstTime.js
+  Philippine Standard Time (+08:00) formatting and signed device-vs-server clock drift calculation.
+- src\utils\cryptoVerify.js
+  Canonical payload serializer and SHA256 ECDSA/RSA signature verification.
+- src\services\citationService.js & src\services\auditService.js
+  Idempotent single-citation sync transaction (UUID deduplication), clock-drift
+  flagging, signature validation, and immutable audit logging.
+- src\routes\
+  * health.js: GET /api/health, GET /api/sync/server-time
+  * auth.js: POST /api/auth/login, GET /api/auth/me, POST /api/auth/register-device-key
+  * references.js: GET /api/references/violations
+  * sync.js: POST /api/sync/citations
+  * citations.js: GET /api/citations, GET /api/citations/:id, PATCH /api/citations/:id,
+    POST /api/citations/:id/resolve-review, POST /api/citations/:id/verify-payment,
+    POST /api/citations/:id/extend-deadline
+  * hotspots.js: GET /api/hotspots (spatial aggregation by barangay + temporal by PST hour/day)
+  * reports.js: GET /api/reports/lto-unpaid, GET /api/reports/pdf (PDFKit generator)
+  * admin.js: user and violation reference management for police_admin
+- src\app.js & src\server.js
+  Express app configured with Helmet CSP, serving the Bootstrap web portal and local
+  vendor libraries (/vendor/bootstrap, /vendor/leaflet, /vendor/chartjs).
+
+[B] STEP 2: BOOTSTRAP WEB ADMINISTRATIVE & TREASURY PLATFORM (D:\Mobile app\tsekpoint\web\)
+- public\index.html, public\css\styles.css, public\js\api.js, public\js\app.js
+  * Role-aware portal for Police Station Admins and Municipal Treasurer's Office staff.
+  * KPI summary cards (Total, Unpaid, Overdue >3 days, Flagged Integrity Review).
+  * Citations & Payments table with search/filters, native <dialog> modals for:
+    - Citation details, violator signature image, and audit log timeline
+    - Treasurer-only payment verification (Official Receipt # + paid amount)
+    - Police Admin audit-logged edits (mandatory correction reason)
+    - Deadline extension up to 7 days
+  * Flagged Review Queue for clock-drift or invalid-signature citations.
+  * Hotspot Analysis tab with interactive Leaflet map + Chart.js PST hour-of-day chart
+    + barangay concentration ranking table.
+  * LTO Unpaid Violators list and PDF citation report download.
+  * Admin tab for creating users and viewing the Appendix C fine reference table.
+  * Built with XSS-safe DOM rendering (textContent/createElement), native <dialog>
+    with scroll containment, and container-query responsive tables.
+
+[C] STEP 3: OFFLINE-FIRST REACT NATIVE ANDROID APP (D:\Mobile app\tsekpoint\mobile\)
+- package.json & README.md
+- src\constants\violationsSeed.js
+  Local offline seed of all 20 Appendix C violations and fines.
+- src\utils\pstTime.js
+  UUID v4 generator (generated once at save time) and read-only PST (+08:00) timestamping.
+- src\utils\ocrParser.js
+  Assistive regex/heuristic parser for Philippine Driver's Licenses and LTO OR/CR
+  extracting Name, License Number, Address, Plate Number, and Date of Birth.
+- src\utils\escPosTicket.js & src\services\printerService.js
+  58mm Bluetooth thermal printer ticket formatter and Bluetooth Classic print service.
+- src\services\localDb.js
+  SQLite offline repository (local_violations_ref, local_citations with pending/synced/failed
+  status, upload_attempts, last_attempt_at, last_error, server_ticket_number).
+- src\services\syncEngine.js
+  FIFO individual citation sync engine with clock-offset check (/api/sync/server-time)
+  and in-flight lock to prevent duplicate concurrent uploads.
+- src\services\keystoreSigner.js & android_native\TsekpointKeystoreModule.kt
+  Android Keystore ECDSA P-256 (SHA256withECDSA) native signing module matching
+  backend\src\utils\cryptoVerify.js byte-for-byte.
+- src\screens\ & src\App.js
+  * LoginScreen.js (enforcer sign-in + Keystore public key registration)
+  * OcrCaptureScreen.js (camera capture + ML Kit text recognition + retake/manual skip)
+  * CitationFormScreen.js (editable OCR verification screen, SQLite violation picker,
+    read-only PST timestamp, violator digital signature canvas, Keystore signing,
+    offline save + Bluetooth thermal ticket print)
+  * SyncQueueScreen.js (per-record sync state & manual Sync Now trigger)
+  * App.js (NetInfo connectivity listener for automatic background sync)
+
+[D] STEP 4: THESIS EVALUATION SCRIPTS (D:\Mobile app\tsekpoint\evaluation\)
+- cer_wer_eval.py
+  Computes Character Error Rate (CER) and Word Error Rate (WER) via Levenshtein distance
+  for Table 2 (Name, License Number, Address, Plate Number, Date of Birth, and Overall).
+- use_likert_tally.py
+  Computes weighted mean and descriptive interpretation (Table 1 Likert scale) for the
+  USE Questionnaire dimensions (Usefulness, Ease of Use, Ease of Learning, Satisfaction).
+
+================================================================================
+2. VERIFIED AUTOMATED CHECKS RUN IN THIS SESSION
+================================================================================
+- Backend tests (node --test backend\tests\core.test.js): 7 passed, 0 failed
+  * PST formatting, clock drift calculation, ECDSA signature verification & tamper rejection,
+    integrity flagging, idempotent duplicate UUID sync (mocked DB), role guard, and
+    HTTP smoke test serving Bootstrap portal, vendor CSS, and /api/sync/server-time.
+- Mobile tests (node --test mobile\tests\mobile.test.js): 5 passed, 0 failed
+  * Appendix C 20-violation seed check, OCR field parser, 58mm thermal ticket formatter,
+    FIFO partial-failure isolation in syncEngine (mocked store/fetch), and byte-for-byte
+    canonical payload parity with backend cryptoVerify.js.
+- Evaluation Python scripts (python -m py_compile): Compiled cleanly (exit code 0).
+
+================================================================================
+3. REMAINING MANUAL / HARDWARE / ENVIRONMENT STEPS
+================================================================================
+1. Start WAMP MySQL (wampmysqld), copy backend\.env.example to backend\.env, and run:
+   npm.cmd run db:init
+   npm.cmd run dev
+   Then open http://localhost:4000 in a browser to use the Web Administrative Portal.
+2. To compile/run the Android app (.apk):
+   - Install Android Studio / Android SDK (ANDROID_HOME) and link the React Native
+     android/ wrapper with TsekpointKeystoreModule.kt.
+   - Install dependencies in mobile\ (npm.cmd install) and test on a physical Android phone.
+3. Hardware & Thesis Fieldwork:
+   - Pair and test with an actual 58mm Bluetooth handheld thermal printer.
+   - Scan sample Philippine driver's licenses / OR-CR documents and run cer_wer_eval.py.
+   - Administer the USE Questionnaire to the 13 respondents and run use_likert_tally.py.

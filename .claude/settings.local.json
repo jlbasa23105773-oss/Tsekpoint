@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git config *)",
+      "Bash(git remote *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(timeout 2 cmd /c \"tasklist | findstr git\")",
+      "Bash(timeout 10 dir .git\\\\index.lock)",
+      "Bash(attrib -r .git\\\\index.lock)",
+      "Bash(del /f .git\\\\index.lock)",
+      "Bash(git push *)",
+      "Bash(timeout 15 git --work-tree . --git-dir . git commit -m \"test\")",
+      "Bash(timeout 30 git -c core.createObjectRefLogEnabled=false -c core.createPackRefs=false add --all)",
+      "Bash(timeout 5 powershell -Command \"Remove-Item -LiteralPath '.git/index.lock' -Force\")",
+      "Bash(timeout 5 powershell -Command \"cmd /c del /f /q .git\\\\index.lock\")"
+    ]
+  }
+}

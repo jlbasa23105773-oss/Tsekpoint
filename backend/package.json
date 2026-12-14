@@ -1,0 +1,29 @@
+{
+  "name": "tsekpoint-backend",
+  "version": "1.0.0",
+  "description": "Tsekpoint Backend API & Sync Server for Vehicle Violation Management (San Fabian)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch-path=src --watch-preserve-output src/server.js",
+    "db:init": "node src/db/initDb.js",
+    "db:seed-demo": "node src/db/seedDemoData.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "bootstrap": "^5.3.9",
+    "chart.js": "^4.6.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "handlebars": "^4.7.10",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "leaflet": "^1.9.4",
+    "leaflet.heat": "^1.0.1",
+    "mysql2": "^3.12.0",
+    "pdfkit": "^0.16.0",
+    "puppeteer": "^26.0.0"
+  }
+}

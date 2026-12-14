@@ -1,0 +1,88 @@
+TSEKPOINT — STEP-BY-STEP DOWNLOAD & SETUP GUIDE
+Project Location: D:\Mobile app\tsekpoint\
+
+Already installed on your PC (verified):
+- Node.js v24.21.0 & npm 11.19.0
+- Java JDK 17 (D:\Dev\jdk-17.0.21.10002-hotspot\)
+- Python 3.14.3
+
+================================================================================
+STEP 1: DOWNLOAD & INSTALL ANG MGA KULANG NA TOOLS
+================================================================================
+
+1. MySQL Server (pumili ng ISA lang):
+   - Option A (Pinakamadali): XAMPP (https://www.apachefriends.org/) o Laragon
+   - Option B: MySQL Community Server (https://dev.mysql.com/downloads/installer/)
+   - Option C: Kung gumagana pa ang existing WAMP mo sa PC, buksan lang ang WAMP
+     at siguraduhing GREEN ang icon (running ang MySQL sa port 3306).
+
+2. Android Studio + Android SDK (para sa React Native Mobile App .apk):
+   - I-download sa: https://developer.android.com/studio
+   - Sa installation / SDK Manager, i-check at i-install ang:
+     * Android SDK Platform (API 34 or API 35)
+     * Android SDK Build-Tools
+     * Android SDK Platform-Tools (para magkaroon ng adb)
+     * Android Emulator (kung walang physical Android phone)
+   - I-set ang Windows Environment Variables:
+     * ANDROID_HOME = C:\Users\<USERNAME>\AppData\Local\Android\Sdk
+     * Idagdag sa PATH: %ANDROID_HOME%\platform-tools
+
+3. Git (Optional pero recommended para sa React Native packages):
+   - I-download sa: https://git-scm.com/downloads/win
+
+================================================================================
+STEP 2: I-SETUP AT I-RUN ANG BACKEND + WEB PORTAL
+================================================================================
+
+1. Siguraduhing running ang MySQL (port 3306).
+2. Buksan ang PowerShell at pumunta sa backend folder:
+   cd "D:\Mobile app\tsekpoint\backend"
+3. Kopyahin ang .env.example bilang .env:
+   Copy-Item .env.example .env
+   (Buksan ang .env at ilagay ang DB_USER / DB_PASSWORD ng MySQL mo kung may password.)
+4. I-initialize ang database (gagawa ng tsekpoint_db + 20 Appendix C violations + dev accounts):
+   & "D:\npm.cmd" run db:init
+5. I-start ang backend + Bootstrap web portal:
+   & "D:\npm.cmd" run dev
+6. Buksan sa browser ang:
+   http://localhost:4000
+   Dev Login Accounts (Password: Tsekpoint@2026):
+   - Police Station Admin : admin1
+   - Municipal Treasurer  : treasurer1
+
+================================================================================
+STEP 3: I-SETUP ANG REACT NATIVE ANDROID APP
+================================================================================
+
+1. Mag-initialize ng Android native shell gamit ang React Native CLI sa isang temp folder,
+   o kopyahin ang android/ wrapper folder papunta sa D:\Mobile app\tsekpoint\mobile\:
+   - Sa D:\Mobile app\tsekpoint\mobile\, i-install ang packages:
+     & "D:\npm.cmd" install
+2. I-link ang custom Android Keystore module:
+   - Kopyahin ang:
+     D:\Mobile app\tsekpoint\mobile\android_native\TsekpointKeystoreModule.kt
+     papunta sa android/app/src/main/java/com/tsekpointmobile/ at i-register sa
+     ReactPackage ng MainApplication.kt.
+3. I-update ang API URL sa mobile\src\App.js (DEFAULT_API_URL):
+   - Kung Android Emulator: http://10.0.2.2:4000
+   - Kung Physical Android Phone (parehong Wi-Fi): http://<PC-LAN-IP>:4000
+4. I-connect ang Android phone (USB Debugging ON) o buksan ang Android Emulator, tapos i-run:
+   & "D:\npm.cmd" run android
+
+================================================================================
+STEP 4: HARDWARE & THESIS EVALUATION (CHAPTER 3 DATA)
+================================================================================
+
+1. Bluetooth Thermal Printer Test:
+   - I-pair sa Android Bluetooth Settings ang 58mm thermal printer.
+   - Mag-save ng test citation sa mobile app at pindutin ang "Save Offline & Print Ticket".
+2. OCR Evaluation (CER & WER para sa Table 2):
+   - Mag-scan ng sample Philippine driver's licenses at OR/CR, i-save sa CSV:
+     columns: document_id,field,ground_truth,ocr_output
+   - I-run:
+     python "D:\Mobile app\tsekpoint\evaluation\cer_wer_eval.py" samples.csv
+3. Usability Evaluation (USE Questionnaire para sa Table 1):
+   - I-encode ang sagot ng 13 respondents sa CSV:
+     columns: category,item_no,r1,r2,...,r13
+   - I-run:
+     python "D:\Mobile app\tsekpoint\evaluation\use_likert_tally.py" responses.csv

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic Citation Ticket</title>
+<style>
+  :root { --paper:#f3f4f1; --ink:#1d1d1d; --desk:#d8d8d4; }
+  @media (prefers-color-scheme: dark) { :root { --desk:#262626; } }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px 12px; background:var(--desk); color:var(--ink); font-family:Arial, Helvetica, sans-serif; }
+
+  .ticket { width:100%; max-width:440px; margin:0 auto; padding:26px 20px 18px; background:var(--paper); font-size:12.5px; line-height:1.3; letter-spacing:.05em; box-shadow:0 2px 14px rgba(0,0,0,.25); }
+
+  .head { text-align:center; }
+  .head .rep { font-size:11px; letter-spacing:.08em; }
+  .head .mun { font-size:13px; letter-spacing:.07em; }
+  .head .ps { font-size:15px; letter-spacing:.1em; margin-top:1px; }
+  .head .loc { font-size:10.5px; font-weight:bold; margin-top:3px; }
+  .title { margin:16px 0 0; text-align:center; font:900 27px/1 "Times New Roman", Times, serif; letter-spacing:-.01em; transform:scaleX(.9); }
+  .no { margin:34px 0 14px; text-align:center; font-size:22px; font-weight:bold; letter-spacing:.06em; }
+  .no .fill { display:inline-block; min-width:120px; height:1em; vertical-align:bottom; }
+
+  .fill { display:inline-block; }
+  .wide { display:flex; align-items:flex-end; gap:6px; padding:3px 0 2px; min-height:30px; }
+  .wide .lbl { font-size:11px; font-weight:bold; }
+  .wide .fill { flex:1; min-height:1.3em; border-bottom:1.5px dotted var(--ink); }
+  .wide.last { border-bottom:2px solid var(--ink); }
+
+  .row { display:grid; grid-template-columns:54% 46%; border-bottom:1.5px solid var(--ink); min-height:46px; }
+  .row > div { padding:6px 6px 3px 2px; }
+  .row > div + div { border-left:1.5px solid var(--ink); padding-left:8px; }
+  .row .lbl { font-size:11px; }
+  .row .bold { font-weight:bold; }
+  .row .fill { display:block; min-height:1.4em; }
+  .row.end { border-bottom:1.5px solid var(--ink); }
+
+  .dash { display:inline-block; width:14px; height:0; border-top:1.6px solid var(--ink); flex:none; margin-top:.75em; }
+
+  .cited { margin:12px 0 4px; padding-left:20px; text-align:justify; font-weight:bold; word-spacing:.15em; }
+
+  .viol { display:grid; grid-template-columns:1fr 1fr; column-gap:14px; margin:0; padding:0 0 8px; list-style:none; border-bottom:1px solid var(--ink); font-weight:bold; font-size:12px; }
+  .viol ul { margin:0; padding:0; list-style:none; }
+  .viol li { display:flex; gap:7px; padding:1.5px 0; }
+  .viol li span.t { flex:1; }
+  .viol li.cont .t { padding-left:0; }
+
+  .appear { margin:10px 0 8px; text-align:justify; font-weight:bold; word-spacing:.1em; }
+  .appear .fill { display:inline-block; min-width:150px; border-bottom:1.5px dotted var(--ink); height:1em; vertical-align:baseline; }
+
+  .sign { display:flex; border-top:1.5px solid var(--ink); }
+  .sign > div { min-height:128px; }
+  .sign .l { width:52%; display:flex; flex-direction:column; }
+  .sign .l .off { height:84px; border-bottom:1.5px solid var(--ink); padding:6px 6px 2px; text-align:center; font-weight:bold; }
+  .sign .l .off .fill { display:block; min-height:34px; }
+  .sign .l .drv { flex:1; text-align:center; font-weight:bold; padding:3px 0; }
+  .sign .l .drv .fill { display:block; min-height:26px; }
+  .sign .m { width:24%; border-left:1.5px solid var(--ink); padding:6px 8px; font-weight:bold; }
+  .sign .r { width:24%; border-left:1.5px solid var(--ink); padding:6px 8px; font-weight:bold; }
+  .sign .fill { min-width:10px; }
+  .sign .m .fill, .sign .r .fill { display:block; min-height:34px; }
+  .bottom { height:0; border-top:3px solid var(--ink); margin-top:2px; }
+
+  @media print {
+    body { background:#fff; padding:0; }
+    .ticket { box-shadow:none; max-width:none; background:#fff; }
+    @page { margin:12mm; }
+  }
+</style>
+</head>
+<body>
+<div class="ticket">
+
+  <div class="head">
+    <div class="rep">REPUBLIC OF THE PHILIPPINES</div>
+    <div class="mun">Municipality of San Fabian</div>
+    <div class="ps">SAN FABIAN POLICE STATION</div>
+    <div class="loc">San Fabian, Pangasinan</div>
+  </div>
+
+  <h1 class="title">TRAFFIC CITATION TICKET</h1>
+
+  <div class="no">№ <span class="fill" data-field="ticket_no">{{ticketNumber}}</span></div>
+
+  <div class="wide"><span class="lbl">TO:</span><span class="fill" data-field="to">{{violatorName}}</span></div>
+  <div class="wide last"><span class="lbl">ADDRESS:</span><span class="fill" data-field="address">{{address}}</span></div>
+
+  <div class="row">
+    <div><span class="lbl">LICENSE NO.:</span><span class="fill" data-field="license_no">{{licenseNumber}}</span></div>
+    <div><span class="lbl">BIRTH DATE</span><span class="fill" data-field="birth_date">{{dateOfBirth}}</span></div>
+  </div>
+  <div class="row">
+    <div><span class="lbl">PLATE NO.:</span><span class="fill" data-field="plate_no">{{plateNumber}}</span></div>
+    <div><span class="lbl bold">VEH REGISTRATION NO</span><span class="fill" data-field="veh_registration_no">{{vehicleRegistrationNo}}</span></div>
+  </div>
+  <div class="row">
+    <div><span class="lbl">TYPE OF VEHICLE:</span><span class="fill" data-field="type_of_vehicle">{{vehicleType}}</span></div>
+    <div><span class="lbl bold">INSURANCE POLICY NO.</span><span class="fill" data-field="insurance_policy_no">{{insurancePolicyNo}}</span></div>
+  </div>
+  <div class="row">
+    <div><span class="lbl">OWNER OF VEHICLE:</span><span class="fill" data-field="owner_of_vehicle">{{ownerOfVehicle}}</span></div>
+    <div><span class="lbl bold">ADDRESS:</span><span class="fill" data-field="owner_address">{{ownerAddress}}</span></div>
+  </div>
+  <div class="row">
+    <div><span class="lbl">PLACE OF VIOLATION:</span><span class="fill" data-field="place_of_violation">{{placeOfViolation}}</span></div>
+    <div><span class="lbl bold">DATE/TIME:</span><span class="fill" data-field="date_time">{{apprehendedAtPst}}</span></div>
+  </div>
+  <div class="row end">
+    <div><span class="lbl">CONFISCATED:</span><span class="fill" data-field="confiscated">{{confiscated}}</span></div>
+    <div style="display:flex;gap:6px;align-items:flex-start;"><span class="dash" data-field="not_confiscated"></span><span class="lbl bold" style="margin-top:.2em">NOT CONFISCATED</span></div>
+  </div>
+
+  <p class="cited">You are hereby cited for committing the traffic violations checked hereunder.</p>
+
+  <div class="viol">
+    <ul>
+      {{#each violationsLeft}}
+      <li data-violation="{{id}}"><span class="dash"></span><span class="t">{{name}}</span></li>
+      {{/each}}
+    </ul>
+    <ul>
+      {{#each violationsRight}}
+      <li data-violation="{{id}}"><span class="dash"></span><span class="t">{{name}}</span></li>
+      {{/each}}
+    </ul>
+  </div>
+
+  <p class="appear">You are hereby required to appear at the office of the Traffic Section, San Fabian Police Station, San Fabian, Pangasinan within <span class="fill" data-field="days">{{graceDays}}</span> days from date hereof for Investigation/desposition to the citation.</p>
+
+  <div class="sign">
+    <div class="l">
+      <div class="off">Apprehending Officer<br>(Rank &amp; Name)<span class="fill" data-field="officer">{{enforcerName}}</span></div>
+      <div class="drv">Signature of Driver<span class="fill" data-field="driver_signature">{{driverSignature}}</span></div>
+    </div>
+    <div class="m">Badge No.<span class="fill" data-field="badge_no">{{enforcerBadge}}</span></div>
+    <div class="r">Date/Time<span class="fill" data-field="officer_date_time">{{officerDateTime}}</span></div>
+  </div>
+  <div class="bottom"></div>
+
+</div>
+</body>
+</html>

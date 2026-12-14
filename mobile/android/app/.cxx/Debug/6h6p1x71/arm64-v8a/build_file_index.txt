@@ -1,0 +1,5 @@
+D:\Mobile app\tsekpoint\mobile\node_modules\@react-native-async-storage\async-storage\android\build\generated\source\codegen\jni\CMakeLists.txt
+D:\Mobile app\tsekpoint\mobile\node_modules\@react-native-community\geolocation\android\build\generated\source\codegen\jni\CMakeLists.txt
+D:\Mobile app\tsekpoint\mobile\node_modules\@react-native-community\netinfo\android\build\generated\source\codegen\jni\CMakeLists.txt
+D:\Mobile app\tsekpoint\mobile\node_modules\react-native-image-picker\android\build\generated\source\codegen\jni\CMakeLists.txt
+D:\Mobile app\tsekpoint\mobile\node_modules\react-native\ReactAndroid\cmake-utils\default-app-setup\CMakeLists.txt

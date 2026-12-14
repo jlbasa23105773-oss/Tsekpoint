@@ -1,0 +1,29 @@
+MUNICIPALITY OF SAN FABIAN
+  TRAFFIC LAW ENFORCEMENT
+ DIGITAL CITATION TICKET
+--------------------------------
+UUID: {{citationUuid}}
+Date: {{apprehendedAtPst}}
+Brgy: {{barangay}}
+--------------------------------
+Violator: {{violatorName}}
+License : {{licenseNumber}}
+Plate # : {{plateNumber}}
+Vehicle : {{vehicleType}}
+--------------------------------
+VIOLATIONS:
+{{#each violations}}
+- {{violation_name}}
+  Fine: PHP {{fine_amount}}
+{{/each}}
+--------------------------------
+TOTAL FINE: PHP {{totalFine}}
+--------------------------------
+NOTICE: Settle fine within
+three (3) days at the Municipal
+Treasurer's Office, San Fabian.
+Unpaid tickets after deadline
+will be forwarded to LTO.
+
+Enforcer ID: {{enforcerId}}
+Signed digitally on device.
